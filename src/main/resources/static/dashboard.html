@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+</head>
+<body>
+<div class="container user-card card p-4 shadow-sm" style="max-width: 700px; display:none; margin-top:50px;">
+    <div class="text-center mb-3">
+        <img id="avatar" class="avatar mb-3" src="" alt="User Avatar" style="border-radius:50%; width:100px; height:100px;"/>
+        <h3 id="name"></h3>
+
+        <div id="github-info" style="display:none;">
+            <p>GitHub Login: <span id="login"></span></p>
+            <p>Bio: <span id="bio"></span></p>
+            <p>Location: <span id="location"></span></p>
+            <p>Public Repos: <span id="public_repos"></span></p>
+            <p>Followers: <span id="followers"></span></p>
+            <p>Following: <span id="following"></span></p>
+            <p>Profile: <a id="html_url" href="#" target="_blank">Visit</a></p>
+        </div>
+
+        <div id="google-info" style="display:none;">
+            <p>Email: <span id="email"></span></p>
+            <p>Given Name: <span id="given_name"></span></p>
+            <p>Family Name: <span id="family_name"></span></p>
+            <p>Google ID: <span id="sub"></span></p>
+        </div>
+
+        <button id="logoutBtn" class="btn btn-danger mt-3">Logout</button>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.5/dist/js.cookie.min.js"></script>
+<script>
+    $(document).ready(function() {
+        $.get("/user", function(data) {
+            const attrs = data.attributes;
+
+            if (attrs.login) { // GitHub
+                $("#avatar").attr("src", attrs.avatar_url);
+                $("#name").text(attrs.name || attrs.login);
+
+                $("#login").text(attrs.login);
+                $("#bio").text(attrs.bio || "");
+                $("#location").text(attrs.location || "Unknown");
+                $("#public_repos").text(attrs.public_repos);
+                $("#followers").text(attrs.followers);
+                $("#following").text(attrs.following);
+                $("#html_url").attr("href", attrs.html_url);
+
+                $("#github-info").show();
+            } else if (attrs.sub) { // Google
+                $("#avatar").attr("src", attrs.picture);
+                $("#name").text(attrs.name);
+
+                $("#email").text(attrs.email);
+                $("#given_name").text(attrs.given_name);
+                $("#family_name").text(attrs.family_name);
+                $("#sub").text(attrs.sub);
+
+                $("#google-info").show();
+            }
+
+            $(".user-card").show();
+        }).fail(function() {
+            window.location.href = "/"; // redirect to login
+        });
+
+        // Logout with CSRF token
+        $("#logoutBtn").click(function() {
+            const csrfToken = Cookies.get('XSRF-TOKEN');
+            $.ajax({
+                url: "/logout",
+                type: "POST",
+                headers: { "X-XSRF-TOKEN": csrfToken },
+                success: function() { window.location.href = "/"; },
+                error: function(xhr) { alert("Logout failed: " + xhr.status); }
+            });
+        });
+
+        // Auto attach CSRF token for any POST/PUT/DELETE
+        $.ajaxSetup({
+            beforeSend: function(xhr, settings) {
+                if (['POST','PUT','DELETE'].includes(settings.type.toUpperCase())) {
+                    const token = Cookies.get('XSRF-TOKEN');
+                    if (token) xhr.setRequestHeader("X-XSRF-TOKEN", token);
+                }
+            }
+        });
+    });
+</script>
+</body>
+</html>
