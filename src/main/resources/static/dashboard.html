@@ -28,6 +28,9 @@
             <p>Google ID: <span id="sub"></span></p>
         </div>
 
+        <!-- New Calendar Button -->
+        <button id="calendarBtn" class="btn btn-primary mt-3">View Calendar</button>
+
         <button id="logoutBtn" class="btn btn-danger mt-3">Logout</button>
     </div>
 </div>
@@ -36,6 +39,7 @@
 <script src="https://cdn.jsdelivr.net/npm/js-cookie@3.0.5/dist/js.cookie.min.js"></script>
 <script>
     $(document).ready(function() {
+        // Fetch user info
         $.get("/user", function(data) {
             const attrs = data.attributes;
 
@@ -66,7 +70,7 @@
 
             $(".user-card").show();
         }).fail(function() {
-            window.location.href = "/"; // redirect to login
+            window.location.href = "/"; // redirect to login if unauthenticated
         });
 
         // Logout with CSRF token
@@ -81,7 +85,12 @@
             });
         });
 
-        // Auto attach CSRF token for any POST/PUT/DELETE
+        // Navigate to calendar page
+        $("#calendarBtn").click(function() {
+            window.location.href = "/calendar.html"; // replace with your calendar page URL
+        });
+
+        // Auto attach CSRF token for POST/PUT/DELETE
         $.ajaxSetup({
             beforeSend: function(xhr, settings) {
                 if (['POST','PUT','DELETE'].includes(settings.type.toUpperCase())) {
